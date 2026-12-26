@@ -1,0 +1,47 @@
+services:
+
+  web1:
+    build: .
+    container_name: web1
+    ports:
+      - "5000:5000"
+    environment:
+      GREETING: ${GREETING}
+      DATA_DIR: /data
+    volumes:
+      - hello-data:/data
+    networks:
+      - hello-network
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/').read()"
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  web2:
+    build: .
+    container_name: web2
+    ports:
+      - "5003:5000"
+    environment:
+      GREETING: ${GREETING}
+      DATA_DIR: /data
+    volumes:
+      - hello-data:/data
+    networks:
+      - hello-network
+    depends_on:
+      web1:
+        condition: service_healthy
+
+volumes:
+  hello-data:
+
+networks:
+  hello-network:
+    driver: bridge

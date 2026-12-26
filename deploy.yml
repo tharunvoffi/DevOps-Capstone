@@ -1,0 +1,62 @@
+
+---
+- name: Deploy Python Hello Application
+  hosts: local
+  become: false
+
+  vars:
+    app_dir: "{{ playbook_dir }}/hello-app"
+    image_name: hello-ansible
+    image_tag: v1
+    app_port: 5002
+
+  tasks:
+    - name: Create application directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: Copy application file
+      ansible.builtin.copy:
+        src: app.py
+        dest: "{{ app_dir }}/app.py"
+        mode: '0644'
+
+    - name: Copy requirements file
+      ansible.builtin.copy:
+        src: requirements.txt
+        dest: "{{ app_dir }}/requirements.txt"
+        mode: '0644'
+
+    - name: Copy Dockerfile
+      ansible.builtin.copy:
+        src: Dockerfile
+        dest: "{{ app_dir }}/Dockerfile"
+        mode: '0644'
+
+    - name: Build Docker image
+      community.docker.docker_image:
+        name: "{{ image_name }}"
+        tag: "{{ image_tag }}"
+        source: build
+        build:
+          path: "{{ app_dir }}"
+
+    - name: Run application container
+      community.docker.docker_container:
+        name: hello-ansible
+        image: "{{ image_name }}:{{ image_tag }}"
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "{{ app_port }}:5000"
+
+    - name: Wait for application to respond
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ app_port }}/"
+        status_code: 200
+      register: app_result
+      retries: 10
+      delay: 3
+      until: app_result.status == 200
