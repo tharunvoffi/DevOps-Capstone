@@ -1,5 +1,9 @@
 # DevOps Capstone Project – Python Hello App
 
+**Name:** Tharun V  
+**Roll No:** 231001231  
+**GitHub:** https://github.com/tharunvoffi/DevOps-Capstone
+
 ## Project Overview
 Implemented a Python Flask Hello application using Jira, Docker, Docker Compose, Kubernetes, Minikube, Ansible and Jenkins.
 
