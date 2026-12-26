@@ -25,7 +25,7 @@ def hello():
 
     greeting = os.getenv(
         "GREETING",
-        "Hello from Kubernetes Version 3"
+        "Hello from Jenkins CI/CD"
     )
 
     return f"{greeting}! Visits: {count}\n"
